@@ -7,11 +7,26 @@
   /* ---- Menu mobile ---- */
   var burger = $(".burger"), menu = $(".menu");
   if (burger && menu) {
-    burger.addEventListener("click", function () {
-      var ouvert = menu.classList.toggle("ouvert");
+    menu.id = menu.id || "menu-principal";
+    burger.setAttribute("aria-controls", menu.id);
+    var basculer = function (ouvert) {
+      menu.classList.toggle("ouvert", ouvert);
       burger.classList.toggle("ouvert", ouvert);
+      document.body.classList.toggle("menu-ouvert", ouvert);
       burger.setAttribute("aria-expanded", ouvert);
+      burger.setAttribute("aria-label", ouvert ? "Fermer le menu" : "Ouvrir le menu");
+    };
+    basculer(false);
+    burger.addEventListener("click", function () { basculer(!menu.classList.contains("ouvert")); });
+    /* Refermer quand on choisit un lien, appuie sur Échap ou repasse en grand écran */
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) basculer(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("ouvert")) { basculer(false); burger.focus(); }
     });
+    var grandEcran = window.matchMedia("(min-width: 861px)");
+    var auChangement = function (mq) { if (mq.matches) basculer(false); };
+    if (grandEcran.addEventListener) grandEcran.addEventListener("change", auChangement);
+    else if (grandEcran.addListener) grandEcran.addListener(auChangement);
   }
 
   /* ---- En-tête opaque après défilement ---- */
